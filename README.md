@@ -1,13 +1,13 @@
-# Recipe Chatbot - AI Evaluations Course
+# Learn-AI Chatbot
 
-This repository contains a complete AI evaluations course built around a Recipe Chatbot. Through 5 progressive homework assignments, you'll learn practical techniques for evaluating and improving AI systems.
+An AI tutor that helps me learn artificial intelligence concepts — ML fundamentals, deep learning, LLMs, prompt engineering, RAG, agents, and AI evaluation. Built on top of [ai-evals-course/recipe-chatbot](https://github.com/ai-evals-course/recipe-chatbot) so I can work through the course's evaluation homeworks against a chatbot I actually want to use.
 
 ## Quick Start
 
 1. **Clone & Setup**
    ```bash
-   git clone https://github.com/ai-evals-course/recipe-chatbot.git
-   cd recipe-chatbot
+   git clone git@github.com:LesterKim/learn-ai-chatbot.git
+   cd learn-ai-chatbot
    uv sync
    source .venv/bin/activate
    ```
@@ -25,6 +25,8 @@ This repository contains a complete AI evaluations course built around a Recipe 
    ```
 
 ## Course Overview
+
+The 5 homeworks below come from the upstream AI Evals course and are the reason this repo exists. I'm working through them against the AI-tutor system prompt instead of the original recipe prompt.
 
 **Bonus**: [Using AI Assisted Coding to Tackle Homework Problems](https://link.courses.maven.com/c/eJw80M2upCAQBeCngZ0Gil8XLGbja5gCymkTbAyoyX37id2Tu6rUl7OoOqm-ajuXLQeQk554qlfr9OxST8rxHHQWMhpOQTrrrFIgNacdt7Kkgr2H2CrmhP38r-fPQYHerZZCmdP7Xr5-XVsOR6t5hKSzIXKDB2MHnQwNHiQMWhIJQ-C9Q_4K3mmbY1zRC_LZw-Scw9XHKCe_Kot8CyDACimMdFIpNRpjwGaX_JogSeuZFt9_-rjjTe8x1Z1vfVlb3ZePhBlLJ17C6zyPztQfBjOD-TfNYD6wFXwnGgrGzmCmG8szQYAZFIO5_5SC8Xpsr_kq9El5J4ziLWwdMY1rwfPFtPj7VPE54w7wLwAA__8a93gB)
 
@@ -66,14 +68,14 @@ This repository contains a complete AI evaluations course built around a Recipe 
 - **Backend**: FastAPI with LiteLLM (multi-provider LLM support)
 - **Frontend**: Simple chat interface with conversation history
 - **Annotation Tool**: FastHTML-based interface for manual evaluation (`annotation/`)
-- **Retrieval**: BM25-based recipe search (`backend/retrieval.py`)
+- **Retrieval**: BM25-based search (`backend/retrieval.py`) — inherited from the upstream recipe corpus; will be repurposed for AI learning material
 - **Query Rewriting**: LLM-powered query optimization (`backend/query_rewrite_agent.py`)
 - **Evaluation Tools**: Automated metrics, bias correction, and analysis scripts
 
 ## Project Structure
 
 ```
-recipe-chatbot/
+learn-ai-chatbot/
 ├── backend/               # FastAPI app & core logic
 ├── frontend/              # Chat UI (HTML/CSS/JS)
 ├── homeworks/             # 5 progressive assignments
@@ -124,3 +126,12 @@ This course emphasizes:
 - **Systematic evaluation** over "vibes"
 - **Progressive complexity** - each homework builds on previous work
 - **Industry-standard techniques** for real-world AI evaluation
+
+## Upstream
+
+Based on [ai-evals-course/recipe-chatbot](https://github.com/ai-evals-course/recipe-chatbot). To pull future updates from the course:
+
+```bash
+git fetch upstream
+git merge upstream/main
+```
