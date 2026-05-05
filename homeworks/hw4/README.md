@@ -1,4 +1,6 @@
-# Homework 4: Recipe Bot Retrieval Evaluation
+# Homework 4: Retrieval Evaluation (on the upstream recipe corpus)
+
+> **Domain note:** unlike HW1–HW3, this homework runs on the upstream recipe corpus rather than the AI Tutor. The retrieval techniques (BM25, Recall@k, MRR, query rewriting) are domain-independent — the goal is to learn them. See "Adapting to the AI Tutor" at the bottom for what an AI-tutor version would look like.
 
 ## Note on Solutions
 
@@ -10,7 +12,7 @@ Video walkthrough: https://youtu.be/GMShL5iC8aY
 
 ## What You'll Do
 
-Build and evaluate a RAG (Retrieval-Augmented Generation) component for Recipe Bot. You'll measure how well BM25 retrieval finds the right recipes for complex cooking queries.
+Build and evaluate a RAG (Retrieval-Augmented Generation) component over a recipe corpus. You'll measure how well BM25 retrieval finds the right document for specific factual queries.
 
 **Example queries**:
 - "What air fryer settings for frozen chicken tenders?"
@@ -128,6 +130,17 @@ Improve retrieval with LLM-powered query optimization:
 - **Query expansion**: Add synonyms and related terms
 
 Compare baseline BM25 with agent-enhanced retrieval and report improvements.
+
+## Adapting to the AI Tutor
+
+The recipe corpus and the metrics framework translate cleanly to an AI-learning corpus if you want to do this assignment "in domain." A reasonable corpus would be:
+
+- **Source material**: a curated set of AI/ML educational documents — e.g. selected sections from [d2l.ai](https://d2l.ai), [Distill.pub](https://distill.pub) articles, the [Hugging Face NLP course](https://huggingface.co/learn/nlp-course), or canonical paper abstracts (Transformer, BERT, RLHF, etc.). 200–500 chunks is plenty.
+- **Query generation**: same recipe — use an LLM to extract specific factual claims from each chunk ("the original Transformer used 6 encoder/decoder layers", "BERT was pretrained on 3.3B words"), then generate user-style questions that require those facts.
+- **Eval**: identical — Recall@1/3/5, MRR, with the source chunk ID as ground truth.
+- **Hooking it up to the bot**: use [backend/retrieval.py](../../backend/retrieval.py) — replace the recipe index with your AI-content index. The tutor system prompt can then cite retrieved passages.
+
+This is a good "after you finish the upstream homework" exercise. Skip it on the first pass.
 
 ## Setup
 

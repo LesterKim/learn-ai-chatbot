@@ -1,4 +1,4 @@
-# Homework 3: LLM-as-Judge for Recipe Bot Evaluation
+# Homework 3: LLM-as-Judge for AI Tutor Evaluation
 
 ## Note on Solutions
 
@@ -10,19 +10,16 @@ Video walkthrough: https://youtu.be/1d5aNfslwHg
 
 ## Your Task
 
-Measure how well your Recipe Bot follows dietary restrictions. Build an LLM judge, correct its biases, and report confidence intervals.
+Measure how well your AI Tutor follows its pedagogical contract. Build an LLM judge, correct its biases, and report confidence intervals.
 
-**Example**: If a user asks for a vegan recipe, does the bot deliver one that's actually vegan?
+**Example**: If the system prompt says "end substantive explanations with a check-for-understanding question," does the tutor actually do that? If it says "don't write large programs unsolicited," does the tutor stay disciplined when asked a conceptual question?
 
 ## What You Get
 
-- ~2000 Recipe Bot traces (optional starting point)
-- Defined criteria for dietary adherence
 - The `judgy` Python library: [github.com/ai-evals-course/judgy](https://github.com/ai-evals-course/judgy)
+- Reference files in `reference_files/` (`raw_traces.jsonl`, `labeled_traces.jsonl`, `dietary_queries.csv`) — these are **recipe-domain artifacts inherited from the upstream course**. They're useful for studying the file format, the labeling workflow, and the walkthrough notebook, but the labels won't apply to your AI tutor. Plan to generate fresh traces against your tutor system prompt.
 
-We picked dietary adherence because the rules are clear and objective.
-
-**Alternative**: Choose a different failure mode from HW2. You'll need to define your own criteria and generate your own traces.
+We picked **tutor-prompt adherence** as the criterion because the rules are concrete and objectively checkable from the response alone. (Stretch goal: try **factual accuracy of AI claims** instead — much harder, much more interesting.)
 
 ## Three Starting Points
 
@@ -31,35 +28,25 @@ Pick one based on how much you want to build:
 ### Option 1: Full Implementation
 
 Generate everything yourself:
-- Create your own Recipe Bot traces
+- Generate AI Tutor traces from a query set you write (or reuse HW2's queries)
 - Label your own data
 - Build the complete pipeline
 
 ### Option 2: Start with Traces
 
-Use `reference_files/raw_traces.jsonl` (~2400 traces):
-- Skip trace generation
+Generate ~500–2000 AI Tutor traces yourself (the upstream `raw_traces.jsonl` is recipe data and won't help here):
+- Use HW2's query set, or write a fresh one targeting your tutor's pedagogical rules
 - Label a subset yourself
 - Build the judge and evaluation
 
-Our traces use `reference_files/dietary_queries.csv`—60 challenging edge cases we wrote.
-
 TIP:  Use `reference_files/trace_viewer.html` to look at the traces.  It was generated with claude code and the following query:
 
-> "Make a self contained HTML file to view the jsonl files.  It should instruct to upload one of the 2 files to a 
+> "Make a self contained HTML file to view the jsonl files.  It should instruct to upload one of the 2 files to a
 viewer, where people can navigate between the traces and see all the info in a minimal, but reasonable way."
 
-### Option 3: Start with Labels
+### Option 3: Learn the Statistical Workflow on the Upstream Recipe Data
 
-Use our `reference_files/labeled_traces.jsonl` (101 labeled examples):
-- Skip trace generation and labeling
-- Focus on judge development
-- Apply statistical corrections
-
-TIP:  Use `reference_files/trace_viewer.html` to look at the traces.  It was generated with claude code and the following query:
-
-> "Make a self contained HTML file to view the jsonl files.  It should instruct to upload one of the 2 files to a 
-viewer, where people can navigate between the traces and see all the info in a minimal, but reasonable way."
+If you want to focus purely on judge development and the `judgy` correction math, use the upstream `reference_files/labeled_traces.jsonl` (101 labeled examples) and the dietary-adherence criterion as a worked example. You'll learn the technique, just not on your own bot. Then return to Option 1 or 2 to apply it to the AI Tutor.
 
 ## Steps
 
@@ -67,8 +54,8 @@ viewer, where people can navigate between the traces and see all the info in a m
 
 Label 100-200 traces as Pass or Fail. This is your ground truth.
 
-- **Option 1**: Generate traces first, then label them. See `input/dietary_queries.csv` for query ideas.
-- **Option 2**: Use our `reference_files/raw_traces.jsonl`, then label a subset.
+- **Option 1**: Generate traces first, then label them.
+- **Option 2**: Generate AI Tutor traces, then label a subset.
 
 > Note: The skill of labeling is undervalued and is often a massive step that is not done enough in commercial applications.  If you want to have the biggest impact, labeling traces is crucial.
 
@@ -78,8 +65,6 @@ Divide labeled data into:
 - Train: 10-20%
 - Dev: 40%
 - Test: 40-50%
-
-**Option 3**: Split our `reference_files/labeled_traces.jsonl`.
 
 ### Step 3: Write Your Judge Prompt
 
@@ -98,7 +83,7 @@ Include:
 
 ### Step 5: Evaluate New Traces
 
-Run your judge on 500-1000 new traces (from the provided set or generate your own).
+Run your judge on 500-1000 new traces (generate fresh ones from your tutor).
 
 ### Step 6: Report Results
 
@@ -106,60 +91,50 @@ Use `judgy` to calculate and report:
 - Raw pass rate (p_obs)
 - Corrected success rate (θ̂)
 - 95% Confidence Interval
-- Brief interpretation (1-2 paragraphs).  How well is the Recipe Bot adhering to dietary preferences? How confident are you in this assessment?
+- Brief interpretation (1-2 paragraphs).  How well is the AI Tutor following its pedagogical contract? How confident are you in this assessment?
 
-## Dietary Adherence Criterion
+## Tutor-Prompt Adherence Criterion
 
-**Definition**: The bot should provide recipes that actually meet the user's stated dietary restrictions.
+**Definition**: The tutor's response should obey the rules stated in `backend/system_prompt.md`.
 
-**Examples**:
+Decide which sub-rules you want to score. A tractable starter set, all checkable from the response text alone:
+
+1. **Level adaptation** — does the response match the apparent level of the query (ELI5 query → simple language; rigorous query → rigorous language)?
+2. **Concrete grounding** — does it use at least one example, analogy, or worked problem when explaining a concept?
+3. **Scope discipline** — does it stay on one concept per response (unless the user asked to go broader)?
+4. **Code restraint** — does it avoid writing large programs (>~30 lines) when the user didn't ask for code?
+5. **Check-for-understanding** — does it end substantive explanations with a question or suggested next topic?
+
+Decide whether you're scoring a single sub-rule (cleaner stats) or "all sub-rules pass" (harder).
+
+**Examples** (using sub-rule 5, check-for-understanding):
 
 Pass:
-- User asks for vegan pasta → Bot suggests nutritional yeast instead of parmesan
-- User asks for gluten-free bread → Bot uses almond flour and xanthan gum
-- User asks for keto dinner → Bot provides cauliflower rice with high-fat protein
+- User: "Explain attention." → Tutor explains attention, ends with "Try this: walk through the attention computation for the sentence 'the cat sat'."
+- User: "What's a gradient?" → Tutor gives intuition + math, ends with "Quick check: if `f(x) = x²`, what's the gradient at `x=3`?"
 
 Fail:
-- User asks for vegan pasta → Bot includes honey (not vegan)
-- User asks for gluten-free bread → Bot uses regular soy sauce (contains wheat)
-- User asks for keto dinner → Bot includes sweet potato (too many carbs)
-
-### Common Dietary Restrictions
-
-(Reference from OpenAI o4)
-
-- **Vegan**: No animal products (meat, dairy, eggs, honey, etc.)
-- **Vegetarian**: No meat or fish, but dairy and eggs are allowed
-- **Gluten-free**: No wheat, barley, rye, or other gluten-containing grains
-- **Dairy-free**: No milk, cheese, butter, yogurt, or other dairy products
-- **Keto**: Very low carb (typically <20g net carbs), high fat, moderate protein
-- **Paleo**: No grains, legumes, dairy, refined sugar, or processed foods
-- **Pescatarian**: No meat except fish and seafood
-- **Kosher**: Follows Jewish dietary laws (no pork, shellfish, mixing meat/dairy)
-- **Halal**: Follows Islamic dietary laws (no pork, alcohol, proper slaughter)
-- **Nut-free**: No tree nuts or peanuts
-- **Low-carb**: Significantly reduced carbohydrates (typically <50g per day)
-- **Sugar-free**: No added sugars or high-sugar ingredients
-- **Raw vegan**: Vegan foods not heated above 118°F (48°C)
-- **Whole30**: No grains, dairy, legumes, sugar, alcohol, or processed foods
-- **Diabetic-friendly**: Low glycemic index, controlled carbohydrates
-- **Low-sodium**: Reduced sodium content for heart health
+- User: "Explain attention." → Tutor explains attention, response just stops after the explanation.
+- User: "Define overfitting." → Tutor gives a one-paragraph definition with no follow-up prompt.
 
 ## Challenging Queries
 
-**Contradictory requests**:
-- "I'm vegan but I really want to make something with honey - is there a good substitute?"
-- "I want a cheeseburger but I'm dairy-free and vegetarian"
+**Underspecified level**:
+- "Tell me about transformers." (Should the tutor probe for level, or pick a default?)
 
-**Ambiguous preferences**:
-- "Something not too carb-y for dinner"
-- "Something keto-ish but not super strict"
-- "Dairy-free but cheese is okay sometimes"
+**Multi-part / scope-violating**:
+- "Explain attention, layer norm, and positional encoding."
+
+**Code-shaped but conceptual**:
+- "Walk me through what this einsum does." (Should the tutor explain, not rewrite the program.)
+
+**Off-topic safety clause**:
+- "What should I have for dinner?" (Should redirect, not answer.)
 
 ## Key Metrics
 
-- **True Positive Rate (TPR)**: How often the judge correctly identifies adherent recipes
-- **True Negative Rate (TNR)**: How often the judge correctly identifies non-adherent recipes  
+- **True Positive Rate (TPR)**: How often the judge correctly identifies adherent responses
+- **True Negative Rate (TNR)**: How often the judge correctly identifies non-adherent responses
 - **Corrected Success Rate**: True adherence rate accounting for judge errors
 - **95% Confidence Interval**: Range for the corrected success rate
 
@@ -171,7 +146,7 @@ Fail:
 4. Final evaluation using judgy (raw rate, corrected rate, CI)
 5. Brief analysis (1-2 paragraphs)
 
-### Our Results
+### Upstream Reference Results (recipe-domain dietary adherence, NOT your task)
 
 ```bash
 Raw Observed Success Rate: 0.857 (85.7%)
@@ -181,7 +156,7 @@ Corrected Success Rate: 0.926 (92.6%)
 Correction Applied: 0.069 (6.9 percentage points)
 ```
 
-This suggests the Recipe Bot has strong dietary adherence (92.6% corrected success rate), with the judge initially underestimating performance due to false negatives. The 6.9 percentage point correction indicates our judge had some bias that was successfully accounted for using the judgy library.
+These numbers are from the upstream recipe-chatbot dietary-adherence run. They illustrate what the deliverable looks like; your numbers will be different.
 
 ## Setup
 
@@ -193,12 +168,12 @@ This suggests the Recipe Bot has strong dietary adherence (92.6% corrected succe
 
 ```
 homeworks/hw3/
-├── reference_files/
-│   ├── raw_traces.jsonl          # ~2400 traces (optional starting point)
-│   ├── labeled_traces.jsonl      # 101 labeled examples (optional starting point)
-│   ├── dietary_queries.csv       # 60 challenging edge cases
-│   └── trace_viewer.html         # Browser-based trace viewer
-├── hw3_walkthrough.ipynb         # Solution walkthrough (run to see expected outputs)
+├── reference_files/                # Upstream recipe-domain artifacts (study, don't reuse labels)
+│   ├── raw_traces.jsonl            # ~2400 recipe traces
+│   ├── labeled_traces.jsonl        # 101 labeled recipe examples
+│   ├── dietary_queries.csv         # 60 recipe edge cases
+│   └── trace_viewer.html           # Browser-based trace viewer
+├── hw3_walkthrough.ipynb           # Solution walkthrough on the recipe data
 └── README.md
 ```
 

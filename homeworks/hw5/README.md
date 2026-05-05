@@ -1,5 +1,7 @@
 # Homework 5: Failure Transition Heat-Map
 
+> **Domain note:** the labeled traces and the 10-state pipeline taxonomy below describe a recipe-cooking *agent* (with recipe-search and customer-profile tools), which is more elaborate than the current AI Tutor. Do this homework on the upstream data — the goal is to learn the failure-transition analysis technique. See "Adapting to the AI Tutor" at the bottom.
+
 ## Note on Solutions
 
 We've provided a walkthrough notebook (`hw5_walkthrough.ipynb`) that you can run to see the complete solution. Try the assignment yourself first - you'll learn more by working through it independently.
@@ -10,7 +12,7 @@ Video walkthrough: https://youtu.be/z1oISsDUKLA
 
 ## What You'll Do
 
-Analyze where your cooking-assistant agent fails. Every conversation trace contains one failure. Build a transition matrix showing where the agent succeeds last and where it fails first, then visualize the result as a heat-map.
+Analyze where the cooking-assistant agent (provided trace data) fails. Every conversation trace contains one failure. Build a transition matrix showing where the agent succeeds last and where it fails first, then visualize the result as a heat-map.
 
 You do not need to call any LLMs or generate any additional data. All classification work has already been done for you.
 
@@ -103,5 +105,23 @@ homeworks/hw5/
 
 1. Install: `uv pip install numpy matplotlib seaborn` (from project root)
 2. Run the analysis script to generate your heatmap.
+
+## Adapting to the AI Tutor
+
+To run this analysis on the AI Tutor, you'd first need to give it an agentic pipeline (it currently doesn't have one). A minimal AI-tutor state taxonomy might look like:
+
+| # | State | Description |
+|---|------------------|-----------------------------------------------------|
+| 1 | `ParseRequest`     | LLM interprets the learner's question             |
+| 2 | `AssessLevel`      | LLM infers the learner's level                    |
+| 3 | `PlanResponse`     | LLM picks a teaching strategy (analogy/derivation/code/quiz) |
+| 4 | `RetrieveContext`  | (Optional) RAG over AI study material (see HW4)   |
+| 5 | `ComposeExplanation` | LLM drafts the explanation                      |
+| 6 | `AddCheckQuestion` | LLM appends the check-for-understanding prompt    |
+| 7 | `DeliverResponse`  | Tutor sends the answer                            |
+
+Each trace would still get one `(last_success, first_failure)` pair, classified by you (or an LLM judge — see HW3). The transition-heat-map analysis itself doesn't change.
+
+Skip this adaptation on the first pass — do the homework on the upstream data, then revisit if you decide to make the tutor agentic.
 
 Good luck with your analysis.

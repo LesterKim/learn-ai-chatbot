@@ -1,4 +1,4 @@
-# Homework 2: Recipe Bot Error Analysis
+# Homework 2: AI Tutor Error Analysis
 
 ## Note on Solutions
 
@@ -10,16 +10,19 @@ Video walkthrough: https://youtu.be/h9oAAAYnGx4
 
 ## What You'll Do
 
-Find and categorize the ways your Recipe Bot fails. You'll generate test queries, run your bot, and build a taxonomy of failure modes.
+Find and categorize the ways your AI Tutor fails. You'll generate test queries, run your bot, and build a taxonomy of failure modes.
+
+> **Note on reference data:** the files in `reference_files/` (`query_response.jsonl`, etc.) are recipe-domain artifacts inherited from the upstream [recipe-chatbot](https://github.com/ai-evals-course/recipe-chatbot) course. To do this homework against your AI tutor, generate fresh traces by running your bot on AI-tutor queries. The reference files are still useful as a worked example of the file format and the open/axial-coding process.
 
 ## Part 1: Generate Test Queries
 
 ### Step 1: Pick Your Dimensions
 
-Choose 3-4 dimensions that matter for recipe queries. Examples:
-- Cuisine type (Italian, Thai, Mexican)
-- Dietary restrictions (vegan, gluten-free, keto)
-- Meal type (breakfast, dinner, snack)
+Choose 3-4 dimensions that matter for AI-tutor queries. Examples:
+- Topic area (ML fundamentals, deep learning, LLMs, RAG, evals, agents)
+- Learner level (absolute beginner, working programmer new to ML, experienced ML engineer)
+- Question type (definition, comparison, derivation, debugging, code-walkthrough, pedagogical "quiz me")
+- Format ask (ELI5, rigorous, with code, with math)
 
 List at least 3 values for each dimension.
 
@@ -42,7 +45,7 @@ Review the queries. Do they sound realistic?
 
 ### Step 1: Run Your Bot
 
-Execute your Recipe Bot on your queries. Save the full conversation traces.
+Execute your AI Tutor on your queries. Save the full conversation traces.
 
 ### Step 2: Open Coding
 
